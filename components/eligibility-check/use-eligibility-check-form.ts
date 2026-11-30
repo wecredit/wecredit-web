@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { queueEligibilityCheck } from '@/lib/api/eligibility-check-service';
 import {
+  ACCEPTED_CONSENT_DEFAULT,
+  WHATSAPP_CONSENT_DEFAULT,
+} from '@/lib/whatsapp-consent';
+import {
   DEFAULT_ELIGIBILITY_CHECK_FORM_VALUES,
   buildEligibilityCheckPayload,
   validateEligibilityCheckForm,
@@ -17,6 +21,10 @@ interface UseEligibilityCheckFormReturn {
   handleSubmit: () => Promise<void>;
   isSubmitting: boolean;
   canSubmit: boolean;
+  hasBureauConsent: boolean;
+  setHasBureauConsent: (value: boolean) => void;
+  hasWhatsAppConsent: boolean;
+  setHasWhatsAppConsent: (value: boolean) => void;
 }
 
 interface UseEligibilityCheckFormOptions {
@@ -34,6 +42,8 @@ export const useEligibilityCheckForm = (
     initialValues ?? DEFAULT_ELIGIBILITY_CHECK_FORM_VALUES
   );
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [hasBureauConsent, setHasBureauConsent] = useState(ACCEPTED_CONSENT_DEFAULT);
+  const [hasWhatsAppConsent, setHasWhatsAppConsent] = useState(WHATSAPP_CONSENT_DEFAULT);
   const isSubmitting = false;
   const hasPrefilledRef = useRef(Boolean(initialValues));
   const hasUserEditedRef = useRef(false);
@@ -79,6 +89,13 @@ export const useEligibilityCheckForm = (
   }, [formValues]);
 
   const handleSubmit = useCallback(async (): Promise<void> => {
+    if (!hasBureauConsent) {
+      setFormErrors((prev) => ({
+        ...prev,
+        bureauConsent: 'Please accept the authorization to fetch your credit report',
+      }));
+      return;
+    }
     if (!validateForm()) return;
 
     const payload = buildEligibilityCheckPayload(formValues);
@@ -86,7 +103,7 @@ export const useEligibilityCheckForm = (
     if (onProcessing) {
       onProcessing();
     }
-  }, [formValues, onProcessing, validateForm]);
+  }, [formValues, hasBureauConsent, onProcessing, validateForm]);
 
   const canSubmit = useMemo((): boolean => {
     const requiredFilled =
@@ -97,8 +114,20 @@ export const useEligibilityCheckForm = (
       formValues.dob.trim() &&
       formValues.pan.trim() &&
       formValues.pincode.replace(/\D/g, '').length === 6;
-    return Boolean(requiredFilled);
-  }, [formValues]);
+    return Boolean(requiredFilled && hasBureauConsent);
+  }, [formValues, hasBureauConsent]);
+
+  const handleBureauConsentChange = useCallback((value: boolean): void => {
+    setHasBureauConsent(value);
+    if (value) {
+      setFormErrors((prev) => {
+        if (!prev.bureauConsent) return prev;
+        const next = { ...prev };
+        delete next.bureauConsent;
+        return next;
+      });
+    }
+  }, []);
 
   return {
     formValues,
@@ -107,5 +136,9 @@ export const useEligibilityCheckForm = (
     handleSubmit,
     isSubmitting,
     canSubmit,
+    hasBureauConsent,
+    setHasBureauConsent: handleBureauConsentChange,
+    hasWhatsAppConsent,
+    setHasWhatsAppConsent,
   };
 };

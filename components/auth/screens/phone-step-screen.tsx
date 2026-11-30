@@ -16,7 +16,7 @@ import {
 } from '@/lib/whatsapp-consent';
 import type { HeaderHeightPreset, PhoneStepScreenProps } from '../types';
 
-function WhatsAppLogo() {
+export function WhatsAppLogo() {
   return (
     <svg
       width="12"
