@@ -38,6 +38,10 @@ const EligibilityCheckForm = ({
     handleSubmit,
     isSubmitting,
     canSubmit,
+    hasBureauConsent,
+    setHasBureauConsent,
+    hasWhatsAppConsent,
+    setHasWhatsAppConsent,
   } = useEligibilityCheckForm({ initialValues, onProcessing });
   const router = useRouter();
   const { isAuthenticated, openAuthModalWithPhone } = useAuth();
@@ -52,13 +56,17 @@ const EligibilityCheckForm = ({
 
   const onFormSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
+    if (!hasBureauConsent) {
+      void handleSubmit();
+      return;
+    }
     if (!isAuthenticated) {
       // Use the eligibility form's phone number for OTP and skip the
       // separate login phone bottom sheet.
       void openAuthModalWithPhone(formValues.phoneNumber);
       return;
     }
-    handleSubmit();
+    void handleSubmit();
   };
 
   const rootClassName = isModal
@@ -146,6 +154,10 @@ const EligibilityCheckForm = ({
                 formValues={formValues}
                 formErrors={formErrors}
                 handleFieldChange={handleFieldChange}
+                hasBureauConsent={hasBureauConsent}
+                onBureauConsentChange={setHasBureauConsent}
+                hasWhatsAppConsent={hasWhatsAppConsent}
+                onWhatsAppConsentChange={setHasWhatsAppConsent}
               />
             </div>
 
