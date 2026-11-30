@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { GradientHeader } from '@/components/shared';
+import { Checkbox, GradientHeader } from '@/components/shared';
 import { BottomSheet, PhoneInput } from '@/components/auth';
 import { useAppHeight } from '@/hooks/use-app-height';
 import { cn } from '@/lib/utils';
@@ -129,66 +129,41 @@ export const PhoneStepScreen = ({
             />
           </div>
 
-          {/* Terms & Conditions */}
-          <div className="my-3 flex items-start gap-3">
-            <input
-              id="login-consent"
-              type="checkbox"
-              checked={hasAcceptedTerms}
-              onChange={(event) => setHasAcceptedTerms(event.target.checked)}
-              aria-describedby="login-consent-description"
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-wc-blue-500 focus:ring-2 focus:ring-wc-blue-500"
-            />
-            <p
-              id="login-consent-description"
-              className="text-xs leading-5 text-gray-500 "
+          <Checkbox
+            id="login-consent"
+            checked={hasAcceptedTerms}
+            onChange={setHasAcceptedTerms}
+            descriptionId="login-consent-description"
+            className="my-3"
+          >
+            By clicking, I accept the{' '}
+            <Link
+              href="/terms-of-service"
+              className="font-semibold text-gray-900 hover:underline"
+              onClick={(event) => event.stopPropagation()}
             >
-              <span
-                className="cursor-pointer"
-                onClick={() => setHasAcceptedTerms((prev) => !prev)}
-              >
-                By clicking, I accept the{' '}
-              </span>
-              <Link
-                href="/terms-of-service"
-                className="text-gray-900 font-semibold hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                Terms & Conditions
-              </Link>{' '}
-              &{' '}
-              <Link
-                href="/privacy-policy"
-                className="text-gray-900 font-semibold hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                Privacy Policy
-              </Link>
-            </p>
-          </div>
+              Terms & Conditions
+            </Link>{' '}
+            &{' '}
+            <Link
+              href="/privacy-policy"
+              className="font-semibold text-gray-900 hover:underline"
+              onClick={(event) => event.stopPropagation()}
+            >
+              Privacy Policy
+            </Link>
+          </Checkbox>
 
-          <div className="mb-6 flex items-start gap-3">
-            <input
-              id="login-whatsapp-consent"
-              type="checkbox"
-              checked={hasWhatsAppConsent}
-              onChange={(event) => setHasWhatsAppConsent(event.target.checked)}
-              aria-describedby="login-whatsapp-consent-description"
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-wc-blue-500 focus:ring-2 focus:ring-wc-blue-500"
-            />
-            <p
-              id="login-whatsapp-consent-description"
-              className="text-xs leading-5 text-gray-500"
-            >
-              <span
-                className="cursor-pointer"
-                onClick={() => setHasWhatsAppConsent((prev) => !prev)}
-              >
-                {WHATSAPP_CONSENT_COPY_BEFORE}
-                {WHATSAPP_CONSENT_COPY_AFTER}
-              </span>
-            </p>
-          </div>
+          <Checkbox
+            id="login-whatsapp-consent"
+            checked={hasWhatsAppConsent}
+            onChange={setHasWhatsAppConsent}
+            descriptionId="login-whatsapp-consent-description"
+            className="mb-6"
+          >
+            {WHATSAPP_CONSENT_COPY_BEFORE}
+            {WHATSAPP_CONSENT_COPY_AFTER}
+          </Checkbox>
 
           {/* Spacer to push button to bottom */}
           <div className="flex-1 md:hidden" />
