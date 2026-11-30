@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@/stores/auth-store';
 import { authService, setAuthToken, setMobile } from '@/lib/api';
+import { getEffectivePartnerCode } from '@/lib/utils/effective-partner-code';
+import type { SendOtpConsents } from '@/lib/api/auth-service';
 import { useLoading } from '@/hooks/use-loading';
 
 /**
@@ -13,7 +15,7 @@ interface UseAuthHandlersReturn {
   isLoading: boolean;
   error: string | null;
   handlePhoneChange: (value: string, isValid: boolean) => void;
-  handleSendOtp: () => Promise<void>;
+  handleSendOtp: (consents: SendOtpConsents) => Promise<void>;
   handleOtpChange: (otp: string) => void;
   handleVerifyOtp: (otpOverride?: string) => Promise<void>;
   handleResendOtp: () => Promise<void>;
@@ -107,13 +109,17 @@ export const useAuthHandlers = (): UseAuthHandlersReturn => {
   const isPhoneValid = phoneNumber.length === 10 && /^[6-9]/.test(phoneNumber);
 
   /** Handle continue button click - send OTP */
-  const handleSendOtp = async (): Promise<void> => {
+  const handleSendOtp = async (consents: SendOtpConsents): Promise<void> => {
     if (!isPhoneValid || isLoading) return;
     setLoading(true);
     setError(null);
     showLoading('Sending OTP...', 'We are verifying your phone number.');
     try {
-      const result = await authService.sendOtp(phoneNumber);
+      const result = await authService.sendOtp(
+        phoneNumber,
+        getEffectivePartnerCode(),
+        consents
+      );
       if (result.success) {
         setStep('otp');
         setLoading(false);

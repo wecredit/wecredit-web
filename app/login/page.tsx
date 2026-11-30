@@ -4,7 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import StandaloneAuthLayout from '@/components/auth/standalone-auth-layout';
+import { Checkbox } from '@/components/shared';
 import { authService } from '@/lib/api';
+import { getEffectivePartnerCode } from '@/lib/utils/effective-partner-code';
+import {
+  WHATSAPP_CONSENT_COPY_AFTER,
+  WHATSAPP_CONSENT_COPY_BEFORE,
+  WHATSAPP_CONSENT_DEFAULT,
+} from '@/lib/whatsapp-consent';
 import { useAuthStore } from '@/stores/auth-store';
 
 const LoginPage = (): React.ReactNode => {
@@ -12,6 +19,7 @@ const LoginPage = (): React.ReactNode => {
   const { isAuthInitialized, isAuthenticated, setPhoneNumber } = useAuthStore();
   const [phoneNumber, setLocalPhoneNumber] = useState('');
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(true);
+  const [hasWhatsAppConsent, setHasWhatsAppConsent] = useState(WHATSAPP_CONSENT_DEFAULT);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +50,10 @@ const LoginPage = (): React.ReactNode => {
     setError(null);
 
     try {
-      const result = await authService.sendOtp(phoneNumber);
+      const result = await authService.sendOtp(phoneNumber, getEffectivePartnerCode(), {
+        isConsentAccepted: hasAcceptedTerms,
+        isWhatsAppConsentAccepted: hasWhatsAppConsent,
+      });
       if (!result.success) {
         setError(result.error || 'Failed to send OTP. Please try again.');
         return;
@@ -89,25 +100,44 @@ const LoginPage = (): React.ReactNode => {
           {error && <p className="mt-3 text-sm font-medium text-red-500">{error}</p>}
         </div>
 
-        <label className="mt-7 flex items-center gap-3 text-sm text-gray-500 md:text-base">
-          <input
-            type="checkbox"
-            checked={hasAcceptedTerms}
-            onChange={(event) => setHasAcceptedTerms(event.target.checked)}
-            className="h-5 w-5 rounded border-gray-300 accent-brand-primary"
-          />
-          <span>
-            By continuing, you agree to our{' '}
-            <Link href="/terms-of-service" className="font-semibold text-brand-primary">
-              Terms
-            </Link>{' '}
-            and{' '}
-            <Link href="/privacy-policy" className="font-semibold text-brand-primary">
-              Privacy Policy
-            </Link>
-            .
-          </span>
-        </label>
+        <Checkbox
+          id="standalone-login-consent"
+          checked={hasAcceptedTerms}
+          onChange={setHasAcceptedTerms}
+          className="mt-7 items-center"
+          labelClassName="text-sm md:text-base"
+          inputClassName="mt-0 h-5 w-5 accent-brand-primary"
+        >
+          By continuing, you agree to our{' '}
+          <Link
+            href="/terms-of-service"
+            className="font-semibold text-brand-primary"
+            onClick={(event) => event.stopPropagation()}
+          >
+            Terms
+          </Link>{' '}
+          and{' '}
+          <Link
+            href="/privacy-policy"
+            className="font-semibold text-brand-primary"
+            onClick={(event) => event.stopPropagation()}
+          >
+            Privacy Policy
+          </Link>
+          .
+        </Checkbox>
+
+        <Checkbox
+          id="standalone-login-whatsapp-consent"
+          checked={hasWhatsAppConsent}
+          onChange={setHasWhatsAppConsent}
+          className="mt-4"
+          labelClassName="text-sm md:text-base"
+          inputClassName="h-5 w-5 accent-brand-primary"
+        >
+          {WHATSAPP_CONSENT_COPY_BEFORE}
+          {WHATSAPP_CONSENT_COPY_AFTER}
+        </Checkbox>
 
         <button
           type="submit"

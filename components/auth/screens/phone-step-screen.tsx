@@ -4,10 +4,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { GradientHeader } from '@/components/shared';
+import { Checkbox, GradientHeader } from '@/components/shared';
 import { BottomSheet, PhoneInput } from '@/components/auth';
 import { useAppHeight } from '@/hooks/use-app-height';
 import { cn } from '@/lib/utils';
+import {
+  ACCEPTED_CONSENT_DEFAULT,
+  WHATSAPP_CONSENT_COPY_AFTER,
+  WHATSAPP_CONSENT_COPY_BEFORE,
+  WHATSAPP_CONSENT_DEFAULT,
+} from '@/lib/whatsapp-consent';
 import type { HeaderHeightPreset, PhoneStepScreenProps } from '../types';
 
 /**
@@ -29,7 +35,8 @@ export const PhoneStepScreen = ({
   bottomSheetClassName,
   isDesktopModal = false,
 }: PhoneStepScreenProps): React.ReactNode => {
-  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(ACCEPTED_CONSENT_DEFAULT);
+  const [hasWhatsAppConsent, setHasWhatsAppConsent] = useState(WHATSAPP_CONSENT_DEFAULT);
   const bottomSheetClasses: string =
     bottomSheetClassName
     ?? 'flex-1 flex flex-col md:mt-0 md:rounded-none md:shadow-none md:[&>div:first-child]:hidden md:[&>div:last-child]:p-0';
@@ -50,7 +57,10 @@ export const PhoneStepScreen = ({
   const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (!isPhoneValid || !hasAcceptedTerms || isLoading) return;
-    onContinue();
+    onContinue({
+      isConsentAccepted: hasAcceptedTerms,
+      isWhatsAppConsentAccepted: hasWhatsAppConsent,
+    });
   };
 
   const canContinue = isPhoneValid && hasAcceptedTerms && !isLoading;
@@ -119,43 +129,41 @@ export const PhoneStepScreen = ({
             />
           </div>
 
-          {/* Terms & Conditions */}
-          <div className="my-6 flex items-start gap-3">
-            <input
-              id="login-consent"
-              type="checkbox"
-              checked={hasAcceptedTerms}
-              onChange={(event) => setHasAcceptedTerms(event.target.checked)}
-              aria-describedby="login-consent-description"
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-wc-blue-500 focus:ring-2 focus:ring-wc-blue-500"
-            />
-            <p
-              id="login-consent-description"
-              className="text-xs leading-5 text-gray-500 "
+          <Checkbox
+            id="login-consent"
+            checked={hasAcceptedTerms}
+            onChange={setHasAcceptedTerms}
+            descriptionId="login-consent-description"
+            className="my-3"
+          >
+            By clicking, I accept the{' '}
+            <Link
+              href="/terms-of-service"
+              className="font-semibold text-gray-900 hover:underline"
+              onClick={(event) => event.stopPropagation()}
             >
-              <span
-                className="cursor-pointer"
-                onClick={() => setHasAcceptedTerms((prev) => !prev)}
-              >
-                By clicking, I accept the{' '}
-              </span>
-              <Link
-                href="/terms-of-service"
-                className="text-gray-900 font-semibold hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                Terms & Conditions
-              </Link>{' '}
-              &{' '}
-              <Link
-                href="/privacy-policy"
-                className="text-gray-900 font-semibold hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                Privacy Policy
-              </Link>
-            </p>
-          </div>
+              Terms & Conditions
+            </Link>{' '}
+            &{' '}
+            <Link
+              href="/privacy-policy"
+              className="font-semibold text-gray-900 hover:underline"
+              onClick={(event) => event.stopPropagation()}
+            >
+              Privacy Policy
+            </Link>
+          </Checkbox>
+
+          <Checkbox
+            id="login-whatsapp-consent"
+            checked={hasWhatsAppConsent}
+            onChange={setHasWhatsAppConsent}
+            descriptionId="login-whatsapp-consent-description"
+            className="mb-6"
+          >
+            {WHATSAPP_CONSENT_COPY_BEFORE}
+            {WHATSAPP_CONSENT_COPY_AFTER}
+          </Checkbox>
 
           {/* Spacer to push button to bottom */}
           <div className="flex-1 md:hidden" />
