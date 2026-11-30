@@ -59,11 +59,19 @@ const VALID_TOKEN_CODES = [
 // Request Types (matching API documentation)
 // ============================================
 
+/** Consent flags for login OTP request */
+interface SendOtpConsents {
+  isConsentAccepted: boolean;
+  isWhatsAppConsentAccepted: boolean;
+}
+
 /** Request payload for sending OTP (login) */
 interface SendOtpRequest {
   mobile: string;
   endpoint: 'login';
   lenderName?: string;
+  isConsentAccepted: boolean;
+  isWhatsAppConsentAccepted: boolean;
 }
 
 /** Request payload for verifying OTP */
@@ -360,12 +368,15 @@ async function authGet<T>(endpoint?: string): Promise<{ data: T | null; error: s
  */
 async function sendOtp(
   mobile: string,
-  lenderName: string = getEffectivePartnerCode()
+  lenderName: string = getEffectivePartnerCode(),
+  consents?: SendOtpConsents
 ): Promise<AuthResult<SendOtpResponse>> {
   const payload: SendOtpRequest = {
     mobile,
     endpoint: 'login',
     lenderName,
+    isConsentAccepted: consents?.isConsentAccepted ?? true,
+    isWhatsAppConsentAccepted: consents?.isWhatsAppConsentAccepted ?? true,
   };
   const { data, error: networkError } = await authPost<AuthApiResponse>(payload);
   if (networkError) {
@@ -580,6 +591,7 @@ export { AUTH_RESPONSE_CODES as AuthResponseCodes, AUTH_ERROR_CODES as AuthError
 export { getDeviceFingerprint, fetchUserIp, buildDefaultHeaders, buildAuthHeaders };
 
 export type {
+  SendOtpConsents,
   SendOtpRequest,
   SendOtpResponse,
   VerifyOtpRequest,

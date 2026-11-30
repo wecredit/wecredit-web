@@ -8,6 +8,12 @@ import { GradientHeader } from '@/components/shared';
 import { BottomSheet, PhoneInput } from '@/components/auth';
 import { useAppHeight } from '@/hooks/use-app-height';
 import { cn } from '@/lib/utils';
+import {
+  ACCEPTED_CONSENT_DEFAULT,
+  WHATSAPP_CONSENT_COPY_AFTER,
+  WHATSAPP_CONSENT_COPY_BEFORE,
+  WHATSAPP_CONSENT_DEFAULT,
+} from '@/lib/whatsapp-consent';
 import type { HeaderHeightPreset, PhoneStepScreenProps } from '../types';
 
 /**
@@ -29,7 +35,8 @@ export const PhoneStepScreen = ({
   bottomSheetClassName,
   isDesktopModal = false,
 }: PhoneStepScreenProps): React.ReactNode => {
-  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(ACCEPTED_CONSENT_DEFAULT);
+  const [hasWhatsAppConsent, setHasWhatsAppConsent] = useState(WHATSAPP_CONSENT_DEFAULT);
   const bottomSheetClasses: string =
     bottomSheetClassName
     ?? 'flex-1 flex flex-col md:mt-0 md:rounded-none md:shadow-none md:[&>div:first-child]:hidden md:[&>div:last-child]:p-0';
@@ -50,7 +57,10 @@ export const PhoneStepScreen = ({
   const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (!isPhoneValid || !hasAcceptedTerms || isLoading) return;
-    onContinue();
+    onContinue({
+      isConsentAccepted: hasAcceptedTerms,
+      isWhatsAppConsentAccepted: hasWhatsAppConsent,
+    });
   };
 
   const canContinue = isPhoneValid && hasAcceptedTerms && !isLoading;
@@ -120,7 +130,7 @@ export const PhoneStepScreen = ({
           </div>
 
           {/* Terms & Conditions */}
-          <div className="my-6 flex items-start gap-3">
+          <div className="my-3 flex items-start gap-3">
             <input
               id="login-consent"
               type="checkbox"
@@ -154,6 +164,29 @@ export const PhoneStepScreen = ({
               >
                 Privacy Policy
               </Link>
+            </p>
+          </div>
+
+          <div className="mb-6 flex items-start gap-3">
+            <input
+              id="login-whatsapp-consent"
+              type="checkbox"
+              checked={hasWhatsAppConsent}
+              onChange={(event) => setHasWhatsAppConsent(event.target.checked)}
+              aria-describedby="login-whatsapp-consent-description"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-wc-blue-500 focus:ring-2 focus:ring-wc-blue-500"
+            />
+            <p
+              id="login-whatsapp-consent-description"
+              className="text-xs leading-5 text-gray-500"
+            >
+              <span
+                className="cursor-pointer"
+                onClick={() => setHasWhatsAppConsent((prev) => !prev)}
+              >
+                {WHATSAPP_CONSENT_COPY_BEFORE}
+                {WHATSAPP_CONSENT_COPY_AFTER}
+              </span>
             </p>
           </div>
 

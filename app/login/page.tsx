@@ -5,6 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import StandaloneAuthLayout from '@/components/auth/standalone-auth-layout';
 import { authService } from '@/lib/api';
+import { getEffectivePartnerCode } from '@/lib/utils/effective-partner-code';
+import {
+  WHATSAPP_CONSENT_COPY_AFTER,
+  WHATSAPP_CONSENT_COPY_BEFORE,
+  WHATSAPP_CONSENT_DEFAULT,
+} from '@/lib/whatsapp-consent';
 import { useAuthStore } from '@/stores/auth-store';
 
 const LoginPage = (): React.ReactNode => {
@@ -12,6 +18,7 @@ const LoginPage = (): React.ReactNode => {
   const { isAuthInitialized, isAuthenticated, setPhoneNumber } = useAuthStore();
   const [phoneNumber, setLocalPhoneNumber] = useState('');
   const [hasAcceptedTerms, setHasAcceptedTerms] = useState(true);
+  const [hasWhatsAppConsent, setHasWhatsAppConsent] = useState(WHATSAPP_CONSENT_DEFAULT);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +49,10 @@ const LoginPage = (): React.ReactNode => {
     setError(null);
 
     try {
-      const result = await authService.sendOtp(phoneNumber);
+      const result = await authService.sendOtp(phoneNumber, getEffectivePartnerCode(), {
+        isConsentAccepted: hasAcceptedTerms,
+        isWhatsAppConsentAccepted: hasWhatsAppConsent,
+      });
       if (!result.success) {
         setError(result.error || 'Failed to send OTP. Please try again.');
         return;
@@ -106,6 +116,19 @@ const LoginPage = (): React.ReactNode => {
               Privacy Policy
             </Link>
             .
+          </span>
+        </label>
+
+        <label className="mt-4 flex items-start gap-3 text-sm text-gray-500 md:text-base">
+          <input
+            type="checkbox"
+            checked={hasWhatsAppConsent}
+            onChange={(event) => setHasWhatsAppConsent(event.target.checked)}
+            className="mt-0.5 h-5 w-5 rounded border-gray-300 accent-brand-primary"
+          />
+          <span>
+            {WHATSAPP_CONSENT_COPY_BEFORE}
+            {WHATSAPP_CONSENT_COPY_AFTER}
           </span>
         </label>
 
