@@ -2,6 +2,8 @@
  * Shared type definitions for auth components
  */
 
+import type { SendOtpConsents } from '@/lib/api/auth-service';
+
 /** Props for PhoneStepScreen component */
 export type HeaderHeightPreset =
   | 'short'
@@ -17,7 +19,7 @@ export interface PhoneStepScreenProps {
   isLoading: boolean;
   error: string | null;
   onPhoneChange: (value: string, isValid: boolean) => void;
-  onContinue: () => void;
+  onContinue: (consents: SendOtpConsents) => void;
   onClose: () => void;
   headerHeight?: HeaderHeightPreset;
   headerHeightPercent?: number;
