@@ -4,23 +4,37 @@ import Link from 'next/link';
 import InputField from '@/components/forms/input-field';
 import ButtonGroup from '@/components/forms/button-group';
 import DateOfBirthField from '@/components/forms/date-of-birth-field';
+import { Checkbox } from '@/components/shared';
 import { useAuth } from '@/hooks/use-auth';
+import {
+  WHATSAPP_CONSENT_COPY_AFTER,
+  WHATSAPP_CONSENT_COPY_BEFORE,
+} from '@/lib/whatsapp-consent';
 import { sanitizeNumericInput } from '@/lib/utils/form-helpers';
 import {
   GENDER_OPTIONS,
   type EligibilityCheckFormValues,
 } from './eligibility-check-form.config';
+import { WhatsAppLogo } from '../auth/screens/phone-step-screen';
 
 interface EligibilityCheckFieldsProps {
   formValues: EligibilityCheckFormValues;
   formErrors: Record<string, string>;
   handleFieldChange: (key: keyof EligibilityCheckFormValues, value: string) => void;
+  hasBureauConsent: boolean;
+  onBureauConsentChange: (value: boolean) => void;
+  hasWhatsAppConsent: boolean;
+  onWhatsAppConsentChange: (value: boolean) => void;
 }
 
 const EligibilityCheckFields = ({
   formValues,
   formErrors,
   handleFieldChange,
+  hasBureauConsent,
+  onBureauConsentChange,
+  hasWhatsAppConsent,
+  onWhatsAppConsentChange,
 }: EligibilityCheckFieldsProps): React.ReactNode => {
   const { isAuthenticated } = useAuth();
 
@@ -154,18 +168,21 @@ const EligibilityCheckFields = ({
         />
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2 text-xs leading-4 text-gray-500">
-        <input
-          type="checkbox"
-          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-gray-300 accent-brand-primary"
-        />
-        <span>
+      <div className="space-y-3">
+        <Checkbox
+          id="eligibility-check-bureau-consent"
+          checked={hasBureauConsent}
+          onChange={onBureauConsentChange}
+          descriptionId="eligibility-check-bureau-consent-description"
+          inputClassName="accent-brand-primary"
+        >
           I authorize WeCredit to fetch my credit report from EQUIFAX and agree to the{' '}
           <Link
             href="/partner-terms-and-conditions/"
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-brand-primary underline"
+            onClick={(event) => event.stopPropagation()}
           >
             Terms
           </Link>{' '}
@@ -175,11 +192,27 @@ const EligibilityCheckFields = ({
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-brand-primary underline"
+            onClick={(event) => event.stopPropagation()}
           >
             Privacy Policy
           </Link>
-        </span>
-      </label>
+        </Checkbox>
+        {formErrors.bureauConsent ? (
+          <p className="text-xs text-red-600">{formErrors.bureauConsent}</p>
+        ) : null}
+
+        <Checkbox
+          id="eligibility-check-whatsapp-consent"
+          checked={hasWhatsAppConsent}
+          onChange={onWhatsAppConsentChange}
+          descriptionId="eligibility-check-whatsapp-consent-description"
+          inputClassName="accent-brand-primary"
+        >
+          {WHATSAPP_CONSENT_COPY_BEFORE}
+          <WhatsAppLogo />
+          {WHATSAPP_CONSENT_COPY_AFTER}
+        </Checkbox>
+      </div>
     </>
   );
 };
