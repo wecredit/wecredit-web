@@ -57,6 +57,8 @@ export interface EligibilityCheckPayload {
   pan: string;
   pincode: string;
   email: string;
+  isConsentAccepted: boolean;
+  isWhatsappConsentAccepted: boolean;
 }
 
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
@@ -152,7 +154,9 @@ export function validateEligibilityCheckForm(
 }
 
 export function buildEligibilityCheckPayload(
-  values: EligibilityCheckFormValues
+  values: EligibilityCheckFormValues,
+  isConsentAccepted: boolean,
+  isWhatsappConsentAccepted: boolean
 ): EligibilityCheckPayload {
   return {
     firstName: values.firstName.trim(),
@@ -164,5 +168,7 @@ export function buildEligibilityCheckPayload(
     pan: normalizePan(values.pan),
     pincode: values.pincode.trim(),
     email: values.email.trim(),
+    isConsentAccepted,
+    isWhatsappConsentAccepted,
   };
 }
