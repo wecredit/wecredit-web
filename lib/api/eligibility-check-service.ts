@@ -4,6 +4,7 @@
  */
 
 import { getCookie } from 'cookies-next';
+import { fetchUserIp } from '@/lib/api/auth-service';
 import { toast } from 'sonner';
 import bureauReportMockData from '@/mocks/bureau-report-api-response.json';
 import { bureauReportConfig, wecreditConfig } from '@/lib/config';
@@ -268,6 +269,7 @@ export async function submitEligibilityCheck(
     };
   }
 
+  const ipAddress = await fetchUserIp();
   const requestBody = {
     source: SOURCE_WEBSITE,
     agentId: '',
@@ -282,6 +284,9 @@ export async function submitEligibilityCheck(
     pan: payload.pan.trim().toUpperCase(),
     endpoint: 'fetch-bureau',
     email: payload.email?.trim() ?? '',
+    ipAddress,
+    isConsentAccepted: payload.isConsentAccepted,
+    isWhatsappConsentAccepted: payload.isWhatsappConsentAccepted,
   };
 
   try {

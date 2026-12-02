@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import StandaloneAuthLayout from '@/components/auth/standalone-auth-layout';
+import { WhatsAppLogo } from '@/components/auth/screens/phone-step-screen';
 import { Checkbox } from '@/components/shared';
 import { authService } from '@/lib/api';
 import { getEffectivePartnerCode } from '@/lib/utils/effective-partner-code';
@@ -136,6 +137,7 @@ const LoginPage = (): React.ReactNode => {
           inputClassName="h-5 w-5 accent-brand-primary"
         >
           {WHATSAPP_CONSENT_COPY_BEFORE}
+          <WhatsAppLogo />
           {WHATSAPP_CONSENT_COPY_AFTER}
         </Checkbox>
 
