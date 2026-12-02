@@ -98,12 +98,16 @@ export const useEligibilityCheckForm = (
     }
     if (!validateForm()) return;
 
-    const payload = buildEligibilityCheckPayload(formValues);
+    const payload = buildEligibilityCheckPayload(
+      formValues,
+      hasBureauConsent,
+      hasWhatsAppConsent
+    );
     queueEligibilityCheck(payload);
     if (onProcessing) {
       onProcessing();
     }
-  }, [formValues, hasBureauConsent, onProcessing, validateForm]);
+  }, [formValues, hasBureauConsent, hasWhatsAppConsent, onProcessing, validateForm]);
 
   const canSubmit = useMemo((): boolean => {
     const requiredFilled =
