@@ -18,8 +18,6 @@ import type {
   CheckDedupeResponse,
   CreateLeadRequest,
   CreateLeadResponse,
-  FormField,
-  FormFieldKey,
   LeadFormData,
   GenderValue,
   EmploymentTypeValue,
@@ -252,24 +250,6 @@ async function checkDedupe(
   }
 }
 
-/** Display titles that replace the lender form label for specific fields. */
-const FIELD_TITLE_OVERRIDES: Partial<Record<FormFieldKey, string>> = {
-  salary: 'Monthly Salary',
-};
-
-/**
- * Applies local display titles so lender payloads that say "Salary" show as "Monthly Salary".
- */
-function applyFieldTitleOverrides(fields: FormField[]): FormField[] {
-  return fields.map((field) => {
-    const titleOverride = FIELD_TITLE_OVERRIDES[field.key];
-    if (!titleOverride) {
-      return field;
-    }
-    return { ...field, title: titleOverride };
-  });
-}
-
 /**
  * Fetches dynamic form field configuration for a specific lender
  * @param lenderName - Lender identifier (e.g., "abfl", "bajaj")
@@ -303,9 +283,8 @@ async function fetchFormFields(
       };
     }
     const data: FetchFormFieldsResponse = await response.json();
-    const sortedFields = applyFieldTitleOverrides(
-      [...data.fields].sort((a, b) => a.order - b.order),
-    );
+    // Sort fields by order
+    const sortedFields = data.fields.sort((a, b) => a.order - b.order);
     return {
       success: true,
       data: {
