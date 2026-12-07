@@ -2,13 +2,21 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 import { getProxyRewriteDestination } from '@/lib/sitemap/resolve-sheet-destination';
+import { buildBlogUpstreamHeaders } from '@/lib/utils/build-blog-upstream-headers';
+import { isBlogDestination } from '@/lib/utils/is-blog-destination';
 
 export const proxy = async (request: NextRequest): Promise<NextResponse> => {
   const destination = await getProxyRewriteDestination(request.nextUrl.pathname);
-  if (destination) {
-    return NextResponse.rewrite(new URL(destination));
+  if (!destination) {
+    return NextResponse.next();
   }
-  return NextResponse.next();
+  if (isBlogDestination(destination)) {
+    // WordPress.com challenges datacenter requests that forward a browser identity (see BLOG_PROXY).
+    return NextResponse.rewrite(new URL(destination), {
+      request: { headers: buildBlogUpstreamHeaders(request.headers) },
+    });
+  }
+  return NextResponse.rewrite(new URL(destination));
 };
 
 /**
