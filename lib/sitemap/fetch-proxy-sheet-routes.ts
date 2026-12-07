@@ -5,16 +5,7 @@ import { fetchLoanRoutesFromSheet } from '@/lib/sitemap/fetch-loan-routes-from-s
 import { fetchPagesRoutesFromSheet } from '@/lib/sitemap/fetch-pages-routes-from-sheet';
 import type { SheetRouteMapping } from '@/lib/sitemap/fetch-sheet-routes';
 import { normalizeSheetSourcePath } from '@/lib/sitemap/fetch-sheet-routes';
-
-const BLOG_DESTINATION_ORIGIN = 'https://blog.wecredit.co.in';
-
-function isBlogDestination(destination: string): boolean {
-  try {
-    return new URL(destination).origin === BLOG_DESTINATION_ORIGIN;
-  } catch {
-    return false;
-  }
-}
+import { isBlogDestination } from '@/lib/utils/is-blog-destination';
 
 /** Merges Blog + Loan + Loan App rows, plus Pages rows that point to the blog origin. */
 export async function fetchProxySheetRoutes(): Promise<SheetRouteMapping[]> {
