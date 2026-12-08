@@ -176,7 +176,7 @@ const EligibilityCheckFields = ({
           descriptionId="eligibility-check-bureau-consent-description"
           inputClassName="accent-brand-primary"
         >
-          I authorize WeCredit to fetch my credit report from EQUIFAX and agree to the{' '}
+          I authorize WeCredit to fetch my credit report from credit bureaus and agree to the{' '}
           <Link
             href="/partner-terms-and-conditions/"
             target="_blank"
