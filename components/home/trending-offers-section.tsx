@@ -7,7 +7,10 @@ import TrendingOfferCard from './trending-offer-card';
 import type { ActiveLender } from '@/lib/utils/lenders';
 import { cn } from '@/lib/utils';
 import { formatToTwoDecimals } from '@/lib/utils/common-helper';
-import { formatTrendingOfferTenure } from '@/lib/lender-display';
+import {
+  formatTrendingOfferTenure,
+  resolveTrendingOfferBadge,
+} from '@/lib/lender-display';
 
 interface TrendingOffersSectionProps {
   activeLenders: ActiveLender[];
@@ -206,7 +209,7 @@ const TrendingOffersSection = ({
                       id={id}
                       lenderName={lender.Name || id}
                       logoPath={lender.logo || undefined}
-                      badge="Fast Disbursal"
+                      badge={resolveTrendingOfferBadge(lender.additionalInfo)}
                       topColour={lender.topColour}
                       amount={lender.UptoAmount || 'N/A'}
                       interestRate={
