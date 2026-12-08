@@ -25,7 +25,7 @@ interface TrendingOfferCardProps {
   lenderName: string;
   /** Lender logo path */
   logoPath?: string;
-  /** Badge text (e.g., "Fast Disbursal") */
+  /** Badge text from `additionalInfo`, or default ribbon copy */
   badge?: string;
   /** Lender-specific badge background color */
   topColour?: string | null;

@@ -1,5 +1,7 @@
 import type { LenderType } from '@/types/wecredit';
 
+export const DEFAULT_TRENDING_OFFER_BADGE = 'Fast Disbursal';
+
 /**
  * Prefix for the max-amount line on lender cards.
  * Extend when new `LenderType` values need distinct copy (e.g. personal_loan).
@@ -11,6 +13,20 @@ export const getAmountUptoLabel = (
     return 'Business Loan Amount upto';
   }
   return 'Amount upto';
+};
+
+/** Ribbon text from active-lenders `additionalInfo`, or default when missing/blank. */
+export const resolveTrendingOfferBadge = (
+  additionalInfo: string | null | undefined
+): string => {
+  if (typeof additionalInfo !== 'string') {
+    return DEFAULT_TRENDING_OFFER_BADGE;
+  }
+  const trimmed = additionalInfo.trim();
+  if (!trimmed) {
+    return DEFAULT_TRENDING_OFFER_BADGE;
+  }
+  return trimmed;
 };
 
 export const formatTrendingOfferTenure = (

@@ -19,6 +19,8 @@ export interface Lender {
   UptoAmount: string | null;
   utmLink: string | null;
   Description: string | null;
+  /** Marketing tagline for offer card ribbon; null/empty falls back to default badge copy. */
+  additionalInfo?: string | null;
   ApprovalRate: number | null;
   AvgTicketSize: number | null;
   MinAge: number | null;
