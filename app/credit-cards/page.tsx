@@ -4,10 +4,7 @@ import { Suspense } from 'react';
 import CreditCardsPageContent from '@/components/credit-cards/credit-cards-page-content';
 import { PageLoader } from '@/components/shared/page-loader';
 
-export const metadata: Metadata = {
-  ...buildPageMetadata('/credit-cards/'),
-  robots: { index: false },
-};
+export const metadata: Metadata = buildPageMetadata('/credit-cards/');
 
 const CreditCardsPage = (): React.ReactNode => {
   return (
