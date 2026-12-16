@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/shared';
 import { authService } from '@/lib/api';
 import { getEffectivePartnerCode } from '@/lib/utils/effective-partner-code';
 import {
+  ACCEPTED_CONSENT_DEFAULT,
   WHATSAPP_CONSENT_COPY_AFTER,
   WHATSAPP_CONSENT_COPY_BEFORE,
   WHATSAPP_CONSENT_DEFAULT,
@@ -19,7 +20,7 @@ const LoginPage = (): React.ReactNode => {
   const router = useRouter();
   const { isAuthInitialized, isAuthenticated, setPhoneNumber } = useAuthStore();
   const [phoneNumber, setLocalPhoneNumber] = useState('');
-  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(true);
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(ACCEPTED_CONSENT_DEFAULT);
   const [hasWhatsAppConsent, setHasWhatsAppConsent] = useState(WHATSAPP_CONSENT_DEFAULT);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
