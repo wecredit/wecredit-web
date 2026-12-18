@@ -18,9 +18,9 @@ import {
 import { useLoanApplicationStore } from '@/stores/loan-application-store';
 import { buildInternalLenderNavigationHref } from '@/lib/utils/internal-lender-navigation';
 import { forwardLenderRedirectByPhone } from '@/lib/api/wecredit';
-import { LNT_LENDER_NAME, STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
+import { STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
 import { CREDIT_CARD_APPLY_CONTINUE_EVENT } from '@/lib/constants/events';
-import { isLnt } from '@/lib/utils/common-helper';
+import { resolveDirectRedirectLenderApiName } from '@/lib/utils/direct-lender-redirect';
 import { getCookie } from 'cookies-next';
 import { useCreditCardApplyStore } from '@/stores/credit-card-apply-store';
 
@@ -95,13 +95,20 @@ export const usePostLogin = (): void => {
 
       case 'check_eligibility':
         if (action.lenderName || action.lenderId) {
-          if (isLnt(action.lenderId) || isLnt(action.lenderName)) {
+          const directRedirectLenderApiName =
+            resolveDirectRedirectLenderApiName(action.lenderId) ||
+            resolveDirectRedirectLenderApiName(action.lenderName);
+          if (directRedirectLenderApiName) {
             const mobile =
               (getCookie(STORAGE_MOBILE) as string | undefined) ||
               useAuthStore.getState().user?.phoneNumber;
             const token = getCookie(STORAGE_AUTH_TOKEN) as string | undefined;
             if (mobile) {
-              void forwardLenderRedirectByPhone(mobile, LNT_LENDER_NAME, token);
+              void forwardLenderRedirectByPhone(
+                mobile,
+                directRedirectLenderApiName,
+                token,
+              );
               break;
             }
           }

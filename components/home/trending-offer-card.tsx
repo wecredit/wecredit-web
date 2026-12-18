@@ -10,11 +10,11 @@ import ArrowBadge from '../ui/arrow-badge';
 import { useAuth } from '@/hooks/use-auth';
 import { ActionButton } from '../shared';
 import { checkStatusAll, forwardLenderRedirectByPhone } from '@/lib/api/wecredit';
-import { STORAGE_MOBILE, STORAGE_AUTH_TOKEN, LNT_LENDER_NAME } from '@/lib/constants/api-keys';
+import { STORAGE_MOBILE, STORAGE_AUTH_TOKEN } from '@/lib/constants/api-keys';
 import type { LenderOfferStatus, LenderType } from '@/types/wecredit';
 import { getAmountUptoLabel } from '@/lib/lender-display';
 import { buildInternalLenderNavigationHref } from '@/lib/utils/internal-lender-navigation';
-import { isLnt } from '@/lib/utils/common-helper';
+import { resolveDirectRedirectLenderApiName } from '@/lib/utils/direct-lender-redirect';
 import { toast } from 'sonner';
 
 /** Props for TrendingOfferCard component */
@@ -236,13 +236,14 @@ const TrendingOfferCard = ({
         setIsCheckingEligibility(true);
       }
 
-      // L&T direct redirect
-      const isLntCard = isLnt(id) || isLnt(lenderName);
-      if (isLntCard) {
+      const directRedirectLenderApiName =
+        resolveDirectRedirectLenderApiName(id) ||
+        resolveDirectRedirectLenderApiName(lenderName);
+      if (directRedirectLenderApiName) {
         try {
           const result = await forwardLenderRedirectByPhone(
             mobile,
-            LNT_LENDER_NAME,
+            directRedirectLenderApiName,
             token,
             abortController.signal,
           );

@@ -34,6 +34,8 @@ export const mapingLenderNameToLenderCode = (lenderName: string): string => {
             return 'Upswing L&T';
         case 'upswing_dmi':
             return 'DMI';
+        case 'poonawalla':
+            return 'Poonawalla';
         default:
             return lenderName;
     }
