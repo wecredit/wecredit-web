@@ -4,6 +4,7 @@ import { getCookie } from 'cookies-next';
 import { useRouter } from 'next/navigation';
 import { newPLEnabled, useOffers } from '@/hooks/use-offers';
 import { useAutoUpswingRedirectAfterLntLead } from '@/hooks/use-auto-upswing-redirect-after-lnt-lead';
+import { useAutoPoonawallaRedirectOnOffers } from '@/hooks/use-auto-poonawalla-redirect-on-offers';
 import { useMemo, useEffect, useRef, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -21,11 +22,12 @@ import {
 import { UnmatchedOffersSection } from './unmatched-offers-section';
 import type { LenderOfferStatus } from '@/types/wecredit';
 import { forwardFinboxRedirect, forwardLenderRedirectByPhone, forwardUpswingRedirect, updateUtmClicked } from '@/lib/api/wecredit';
-import { LNT_LENDER_NAME, STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
+import { STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
 import { ActionButton, PageHeader } from '@/components/shared';
 import { useOfferStore } from '@/stores/offer-store';
 import { useLoanApplicationStore } from '@/stores/loan-application-store';
-import { isFederationBank, isFinbox, isLnt, isUpswingRedirectAllowed, isZapcash, mapingLenderNameToLenderCode, parseAmountToNumber } from '@/lib/utils/common-helper';
+import { isFederationBank, isFinbox, isUpswingRedirectAllowed, isZapcash, mapingLenderNameToLenderCode, parseAmountToNumber } from '@/lib/utils/common-helper';
+import { isPoonawalla, resolveDirectRedirectLenderApiName } from '@/lib/utils/direct-lender-redirect';
 import { useInfoSearchParams } from '@/hooks/use-info-search-params';
 import { useUrlParamsStore } from '@/stores/url-params-store';
 import { pushOfferpageEvent } from '@/lib/gtm';
@@ -100,7 +102,9 @@ export const OffersView = () => {
   const isLntLenderOrUpswignLntLender = isLntLender || rawLender.toLowerCase() === 'upswing_lnt';
   const { isAffiliate } = useInfoSearchParams();
   // Affiliate and scoped lender flows should not offer navigation to other lenders.
-  const canExploreOtherOffers = !isAffiliate && !isLntLender && !isBasicHomeLoanLender;
+  const isPoonawallaUrlLender = isPoonawalla(rawLender);
+  const canExploreOtherOffers =
+    !isAffiliate && !isLntLender && !isBasicHomeLoanLender && !isPoonawallaUrlLender;
   const lenderNameParam = (rawLender);
   const lenderNameParamPollMessage = mapingLenderNameToLenderCode(rawLender);
   const hasFiredOfferpageEventRef = useRef(false);
@@ -178,6 +182,15 @@ export const OffersView = () => {
     filteredExploreOffers,
   });
 
+  useAutoPoonawallaRedirectOnOffers({
+    rawLenderFromUrl: rawLender,
+    isLoading,
+    isReHitting,
+    isPolling,
+    error,
+    singleLenderHasNonInitiatedOffer,
+  });
+
   const handleExploreMore = async () => {
     if (newPLEnabled) {
       const { shouldOpenLeadForm } = await reHitLenders();
@@ -234,9 +247,9 @@ export const OffersView = () => {
       return;
     }
 
-    // LNT & Upswing LNT special flow
-    if (isLnt(offerLenderName)) {
-      void forwardLenderRedirectByPhone(mobile, LNT_LENDER_NAME, token);
+    const directRedirectLenderApiName = resolveDirectRedirectLenderApiName(offerLenderName);
+    if (directRedirectLenderApiName) {
+      void forwardLenderRedirectByPhone(mobile, directRedirectLenderApiName, token);
       return;
     }
 
