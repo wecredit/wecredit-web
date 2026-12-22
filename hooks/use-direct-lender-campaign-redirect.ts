@@ -1,37 +1,22 @@
 'use client';
 
 /**
- * Custom hook to manage direct L&T redirection on campaign/single-lender landing pages.
- * Bypasses lead forms and immediately calls forwardLenderRedirectByPhone once mobile is available.
+ * Direct lender-redirection on campaign/single-lender landing pages (L&T, Poonawalla).
+ * Bypasses lead forms and calls forwardLenderRedirectByPhone once mobile is available.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { getCookie } from 'cookies-next';
 import { toast } from 'sonner';
 import { forwardLenderRedirectByPhone } from '@/lib/api/wecredit';
-import {
-  LNT_LENDER_NAME,
-  STORAGE_AUTH_TOKEN,
-  STORAGE_MOBILE,
-} from '@/lib/constants/api-keys';
-import { isLnt } from '@/lib/utils/common-helper';
+import { STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
+import { resolveDirectRedirectLenderApiName } from '@/lib/utils/direct-lender-redirect';
+import type {
+  UseDirectLenderCampaignRedirectParams,
+  UseDirectLenderCampaignRedirectReturn,
+} from '@/hooks/use-direct-lender-campaign-redirect.types';
 
-export interface UseLntCampaignRedirectParams {
-  lenderName: string;
-  isLoading: boolean;
-  error: unknown;
-  canonicalLenderName: string | null;
-  mobile: string | null;
-  isAuthenticated: boolean;
-  userPhone?: string;
-}
-
-export interface UseLntCampaignRedirectReturn {
-  isLntLender: boolean;
-  lntRedirectError: string | null;
-}
-
-export function useLntCampaignRedirect({
+export function useDirectLenderCampaignRedirect({
   lenderName,
   isLoading,
   error,
@@ -39,13 +24,14 @@ export function useLntCampaignRedirect({
   mobile,
   isAuthenticated,
   userPhone,
-}: UseLntCampaignRedirectParams): UseLntCampaignRedirectReturn {
-  const isLntLender = isLnt(lenderName);
-  const [lntRedirectError, setLntRedirectError] = useState<string | null>(null);
-  const hasFiredLntRedirectRef = useRef(false);
+}: UseDirectLenderCampaignRedirectParams): UseDirectLenderCampaignRedirectReturn {
+  const directRedirectApiLenderName = resolveDirectRedirectLenderApiName(lenderName);
+  const isDirectLenderRedirect = directRedirectApiLenderName !== null;
+  const [directRedirectError, setDirectRedirectError] = useState<string | null>(null);
+  const hasFiredRedirectRef = useRef(false);
 
   useEffect(() => {
-    if (!isLntLender) return;
+    if (!isDirectLenderRedirect || !directRedirectApiLenderName) return;
     if (isLoading || error || !canonicalLenderName) return;
 
     const cookieMobile = getCookie(STORAGE_MOBILE) as string | undefined;
@@ -56,23 +42,23 @@ export function useLntCampaignRedirect({
       return;
     }
 
-    if (hasFiredLntRedirectRef.current) return;
-    hasFiredLntRedirectRef.current = true;
+    if (hasFiredRedirectRef.current) return;
+    hasFiredRedirectRef.current = true;
 
-    setLntRedirectError(null);
+    setDirectRedirectError(null);
 
     const runRedirect = async () => {
       try {
         const token = getCookie(STORAGE_AUTH_TOKEN) as string | undefined;
         const result = await forwardLenderRedirectByPhone(
           effectiveMobile,
-          LNT_LENDER_NAME,
-          token
+          directRedirectApiLenderName,
+          token,
         );
         if (!result.success) {
           const message =
             result.error || 'Unable to start your journey. Please try again.';
-          setLntRedirectError(message);
+          setDirectRedirectError(message);
           toast.error(message);
         }
       } catch (err) {
@@ -80,14 +66,15 @@ export function useLntCampaignRedirect({
           err instanceof Error
             ? err.message
             : 'Something went wrong while processing your request.';
-        setLntRedirectError(message);
+        setDirectRedirectError(message);
         toast.error(message);
       }
     };
 
     void runRedirect();
   }, [
-    isLntLender,
+    isDirectLenderRedirect,
+    directRedirectApiLenderName,
     isLoading,
     error,
     canonicalLenderName,
@@ -96,5 +83,5 @@ export function useLntCampaignRedirect({
     userPhone,
   ]);
 
-  return { isLntLender, lntRedirectError };
+  return { isDirectLenderRedirect, directRedirectError };
 }
