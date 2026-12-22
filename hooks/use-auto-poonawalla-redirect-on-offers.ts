@@ -10,6 +10,7 @@ import { useEffect, useRef } from 'react';
 import { forwardLenderRedirectByPhone } from '@/lib/api/wecredit';
 import { POONAWALLA_LENDER_NAME, STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
 import { isPoonawalla } from '@/lib/utils/direct-lender-redirect';
+import type { LenderOfferStatus } from '@/types/wecredit';
 
 export type UseAutoPoonawallaRedirectOnOffersParams = {
   rawLenderFromUrl: string;
@@ -18,6 +19,7 @@ export type UseAutoPoonawallaRedirectOnOffersParams = {
   isPolling: boolean;
   error: string | null;
   singleLenderHasNonInitiatedOffer: boolean;
+  filteredExploreOffers: LenderOfferStatus[];
 };
 
 export const useAutoPoonawallaRedirectOnOffers = (
@@ -30,6 +32,7 @@ export const useAutoPoonawallaRedirectOnOffers = (
     isPolling,
     error,
     singleLenderHasNonInitiatedOffer,
+    filteredExploreOffers,
   } = params;
 
   const isPoonawallaUrlLender = isPoonawalla(rawLenderFromUrl);
@@ -45,6 +48,11 @@ export const useAutoPoonawallaRedirectOnOffers = (
     const mobile = getCookie(STORAGE_MOBILE) as string | undefined;
     if (!mobile) return;
 
+    const offer = filteredExploreOffers.find(
+      (o) => o.wcStatus === 'INITIATED' && isPoonawalla(o.lenderName),
+    );
+    if (!offer) return;
+
     hasFiredRef.current = true;
     const token = getCookie(STORAGE_AUTH_TOKEN) as string | undefined;
     void forwardLenderRedirectByPhone(mobile, POONAWALLA_LENDER_NAME, token);
@@ -55,5 +63,6 @@ export const useAutoPoonawallaRedirectOnOffers = (
     isPolling,
     error,
     singleLenderHasNonInitiatedOffer,
+    filteredExploreOffers,
   ]);
 };

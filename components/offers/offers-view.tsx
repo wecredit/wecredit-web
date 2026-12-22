@@ -189,6 +189,7 @@ export const OffersView = () => {
     isPolling,
     error,
     singleLenderHasNonInitiatedOffer,
+    filteredExploreOffers,
   });
 
   const handleExploreMore = async () => {
