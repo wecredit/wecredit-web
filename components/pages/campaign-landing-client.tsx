@@ -31,7 +31,7 @@ import {
   TRENDING_OFFERS_RETURN_PATH,
 } from '@/lib/utils/internal-lender-navigation';
 import { getLenderThemeColor } from '@/lib/utils/colors';
-import { useLntCampaignRedirect } from '@/hooks/use-lnt-campaign-redirect';
+import { useDirectLenderCampaignRedirect } from '@/hooks/use-direct-lender-campaign-redirect';
 
 interface CampaignLandingClientProps {
   lenderName: string;
@@ -111,7 +111,7 @@ export const CampaignLandingClient = ({
     onCancel: handleCloseModal,
   });
 
-  const { isLntLender, lntRedirectError } = useLntCampaignRedirect({
+  const { isDirectLenderRedirect, directRedirectError } = useDirectLenderCampaignRedirect({
     lenderName,
     isLoading,
     error,
@@ -129,11 +129,11 @@ export const CampaignLandingClient = ({
 
   useEffect(() => {
     if (shouldNavigateToOffersPage) {
-      if (isLntLender) return;
+      if (isDirectLenderRedirect) return;
       router.push('/offers');
       return;
     }
-  }, [shouldNavigateToOffersPage, router, isLntLender]);
+  }, [shouldNavigateToOffersPage, router, isDirectLenderRedirect]);
 
   // Handle API errors and lender validation
   useEffect(() => {
@@ -181,7 +181,7 @@ export const CampaignLandingClient = ({
   // Show auto-fill modal when all conditions are met
   useEffect(() => {
     if (isLoading || error || !canonicalLenderName) return;
-    if (isLntLender) return;
+    if (isDirectLenderRedirect) return;
 
     // Auth owns all lender form access. With ?mn=, the OTP modal opens above;
     // wait for OTP success before showing auto-fill or mounting the form.
@@ -191,7 +191,7 @@ export const CampaignLandingClient = ({
 
     // Valid lender: show auto-fill modal first
     setShowAutoFillModal(true);
-  }, [isLoading, error, canonicalLenderName, isAuthenticated, isLntLender]);
+  }, [isLoading, error, canonicalLenderName, isAuthenticated, isDirectLenderRedirect]);
 
   /**
    * Handle auto-fill modal proceed
@@ -268,13 +268,13 @@ export const CampaignLandingClient = ({
    * Otherwise, return null
    */
   const renderPageContent = () => {
-    if (isLntLender) {
-      if (lntRedirectError) {
+    if (isDirectLenderRedirect) {
+      if (directRedirectError) {
         return (
           <main className="flex min-h-screen flex-col items-center justify-center px-4">
             <h1 className="mb-2 text-xl font-semibold">We could not start your journey</h1>
             <p className="mb-4 max-w-md text-center text-sm text-muted-foreground">
-              {lntRedirectError}
+              {directRedirectError}
             </p>
             <button
               type="button"
@@ -313,7 +313,7 @@ export const CampaignLandingClient = ({
     console.log('[auto-fill] showAutoFillModal: ', {showAutoFillModal, showForm});
   }, [showAutoFillModal, showForm]);
 
-  const isAutoFillOpen = !isLntLender && showAutoFillModal && showForm;
+  const isAutoFillOpen = !isDirectLenderRedirect && showAutoFillModal && showForm;
 
   return (
     <>

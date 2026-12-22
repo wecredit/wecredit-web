@@ -13,14 +13,15 @@ import {
 import type { LenderOfferStatus } from '@/types/wecredit';
 import { forwardFinboxRedirect, forwardLenderRedirectByPhone, updateUtmClicked } from '@/lib/api/wecredit';
 import { notifyForwardNavigationEvent } from '@/lib/api/upswing-navigation-event';
-import { LNT_LENDER_NAME, STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
+import { STORAGE_AUTH_TOKEN, STORAGE_MOBILE } from '@/lib/constants/api-keys';
 import { ActionButton, PageHeader } from '@/components/shared';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLoanApplicationStore } from '@/stores/loan-application-store';
 import { buildOffersPathClearingLenderFilter, buildOffersPathWithQuery } from '@/lib/utils/offers-navigation';
 import { useUrlParamsStore } from '@/stores/url-params-store';
-import { isFederationBank, isFinbox, isLnt, isZapcash } from '@/lib/utils/common-helper';
+import { isFederationBank, isFinbox, isZapcash } from '@/lib/utils/common-helper';
+import { resolveDirectRedirectLenderApiName } from '@/lib/utils/direct-lender-redirect';
 import { useFederationBankRedirect } from '@/hooks/use-federation-bank-redirect';
 import { FederationBankRedirectOverlay } from '@/components/offers/federation-bank-redirect-overlay';
 import { useZapcashSsoRedirect } from '@/hooks/use-zapcash-sso-redirect';
@@ -70,26 +71,25 @@ useEffect(() => {
     const offerLenderName = offer.lenderName?.toLowerCase();
     const isFederationBankLender = isFederationBank(offerLenderName || '');
     const isZapcashLender = isZapcash(offerLenderName || '');
-    const isLntOffer = isLnt(offerLenderName);
+    const directRedirectLenderApiName = resolveDirectRedirectLenderApiName(offerLenderName);
     const mobile: string | undefined = getCookie(STORAGE_MOBILE) as string | undefined;
     const token: string | undefined = getCookie(STORAGE_AUTH_TOKEN) as string | undefined;
+
+    if (!mobile) {
+      return;
+    }
 
     if (isFederationBankLender) {
       void handleFederationBankRedirect();
       return;
     }
 
-    if (isLntOffer) {
-      if (mobile) {
-        void forwardLenderRedirectByPhone(mobile, LNT_LENDER_NAME, token);
-      }
+    if (directRedirectLenderApiName) {
+      void forwardLenderRedirectByPhone(mobile, directRedirectLenderApiName, token);
       return;
     }
 
     if (isFinbox(offerLenderName || '')) {
-      if (!mobile) {
-        return;
-      }
       const lenderReferenceId = offer.lenderReferenceId?.trim();
       if (!lenderReferenceId) {
         toast.error('Unable to start Finbox journey. Please refresh and try again.');

@@ -18,6 +18,9 @@ export const HEADER_CREDIT_CARD_NAME = 'creditCardName';
 /** Lender code for LNT redirect-by-phone deep link */
 export const LNT_LENDER_NAME = 'lnt';
 
+/** Lender code for Poonawalla `lender-redirection` (gateway `lenderName` header) */
+export const POONAWALLA_LENDER_NAME = 'poonawalla';
+
 /** Content type values */
 export const CONTENT_TYPE_JSON = 'application/json';
 
